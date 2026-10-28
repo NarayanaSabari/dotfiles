@@ -1,0 +1,27 @@
+#!/bin/sh
+# Render status tabs: every window, plus pulled-in panes shown at their original slot.
+# Each tab is a bordered pill with spacing between.  $1 = session id
+s=$1
+active=$(tmux display -p -t "$s" '#{pane_id}')
+{
+  tmux list-windows -t "$s" -F '#I	#W	#{window_active}' | while IFS='	' read -r i n wa; do
+    cur=0
+    if [ "$wa" = 1 ]; then
+      own=$(tmux list-panes -t "$s:$i" -F '#{pane_id} #{?@joined,1,0}' | awk '$2==0{print $1;exit}')
+      [ "$own" = "$active" ] && cur=1 || cur=2
+    fi
+    printf '%s\t%s\t%s\n' "$i" "$n" "$cur"
+  done
+  # pulled-in panes: 1 = focused, 2 = visible but not focused
+  tmux list-panes -s -t "$s" -F '#{@joined_idx}	#{@joined}	#{pane_id}	#{window_active}' |
+    awk -F'\t' -v a="$active" '$1!=""{print $1"\t"$2"\t"($3==a?1:($4==1?2:0))}'
+} | sort -n | while IFS='	' read -r i n cur; do
+  case $cur in
+    1) bg=colour39;  fg=colour235; st=bold ;;   # focused
+    2) bg=colour238; fg=colour39;  st=bold ;;   # on screen
+    *) bg=colour236; fg=colour246; st=nobold ;;
+  esac
+  # rounded caps (nerd font U+E0B6/U+E0B4) act as the tab border, two spaces between tabs
+  printf '#[fg=%s,bg=default]\356\202\266#[fg=%s,bg=%s,%s] %s  %s #[fg=%s,bg=default,nobold]\356\202\264#[default]  ' \
+    "$bg" "$fg" "$bg" "$st" "$i" "$n" "$bg"
+done

@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# ws - tmux workspace per project.
+#   ws [dir]   create/attach workspace for dir (default: current dir)
+#   ws -p      fzf picker over existing workspaces + project folders
+set -euo pipefail
+
+PROJECTS_DIR="${WS_PROJECTS_DIR:-$HOME/Developer}"
+
+NEW="+ new workspace"
+
+pick_dir() {
+  find "$PROJECTS_DIR" -mindepth 1 -maxdepth 2 -type d -not -name '.*' 2>/dev/null \
+    | sed "s|^$PROJECTS_DIR/||" \
+    | fzf --reverse --prompt='new workspace> ' --header="folders in $PROJECTS_DIR" \
+    | sed "s|^|$PROJECTS_DIR/|" || true
+}
+
+pick() {
+  local list choice
+  # list command reused by fzf reload after a delete
+  list="echo '$NEW'; tmux list-sessions -F '#S  (#{session_windows} windows)' 2>/dev/null"
+  if ! tmux list-sessions >/dev/null 2>&1; then
+    pick_dir
+    return
+  fi
+  choice=$(bash -c "$list" \
+    | fzf --reverse --prompt='workspace> ' \
+        --header='Enter: open   Ctrl-x: delete workspace   Esc: cancel' \
+        --bind "ctrl-x:execute([ {1} != + ] && { printf 'Delete workspace %s and everything running in it? [y/N] ' {1}; read -r a; [ \"\$a\" = y ] && tmux kill-session -t ={1}; true; })+reload($list)" \
+    || true)
+  if [[ "$choice" == "$NEW" ]]; then
+    pick_dir
+  elif [[ -n "$choice" ]]; then
+    echo "[ws] ${choice%%  (*}"
+  fi
+}
+
+if [[ "${1:-}" == "-p" ]]; then
+  choice=$(pick)
+  [[ -z "$choice" ]] && exit 0
+  if [[ "$choice" == "[ws] "* ]]; then
+    name="${choice#\[ws\] }"
+    dir=""
+  else
+    dir="$choice"
+  fi
+else
+  dir="${1:-$PWD}"
+fi
+
+if [[ -n "${dir:-}" ]]; then
+  [[ -d "$dir" ]] || { echo "ws: not a directory: $dir" >&2; exit 1; }
+  dir=$(cd "$dir" && pwd)
+  # tmux session names cannot contain . or :
+  name=$(basename "$dir" | tr '.: ' '___')
+  if ! tmux has-session -t "=$name" 2>/dev/null; then
+    tmux new-session -d -s "$name" -c "$dir" -n jcode "jcode"
+    tmux new-window -t "$name:" -c "$dir" -n shell
+    tmux select-window -t "$name:1"
+  fi
+fi
+
+if [[ -n "${TMUX:-}" ]]; then
+  tmux switch-client -t "=$name"
+else
+  tmux attach -t "=$name"
+fi
