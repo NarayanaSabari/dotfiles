@@ -2,6 +2,25 @@
 # Render status tabs: every window, plus pulled-in panes shown at their original slot.
 # Each tab is a bordered pill with spacing between.  $1 = session id
 s=$1
+# Follow Jcode's terminal title without copying its changing work/token metrics.
+# Joined terminals keep their label in @joined until restored to a window.
+tmux list-panes -s -t "$s" -F '#{pane_id}	#{pane_current_command}	#{pane_title}' |
+while IFS='	' read -r pane command title; do
+  case "$command" in jcode|jcode-*) ;; *) continue ;; esac
+  name=${title%% · *}
+  case "$name" in
+    *jcode/*\ *) name=${name#*jcode/}; name=${name#* } ;;
+    *) name=${name#* } ;;
+  esac
+  [ -n "$name" ] || continue
+  joined=$(tmux show-options -pqv -t "$pane" @joined)
+  if [ -n "$joined" ]; then
+    [ "$joined" = "$name" ] || tmux set-option -p -t "$pane" @joined "$name"
+  else
+    current=$(tmux display-message -p -t "$pane" '#{window_name}')
+    [ "$current" = "$name" ] || tmux rename-window -t "$pane" "$name"
+  fi
+done
 active=$(tmux display -p -t "$s" '#{pane_id}')
 {
   tmux list-windows -t "$s" -F '#I	#W	#{window_active}' | while IFS='	' read -r i n wa; do
