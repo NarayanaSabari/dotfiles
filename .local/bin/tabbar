@@ -1,6 +1,6 @@
 #!/bin/sh
 # Render status tabs: every window, plus pulled-in panes shown at their original slot.
-# Each tab is a bordered pill with spacing between.  $1 = session id
+# Plain labels with spacing. $1 = session id
 s=$1
 # Follow Jcode's terminal title without copying its changing work/token metrics.
 # Joined terminals keep their label in @joined until restored to a window.
@@ -36,11 +36,9 @@ active=$(tmux display -p -t "$s" '#{pane_id}')
     awk -F'\t' -v a="$active" '$1!=""{print $1"\t"$2"\t"($3==a?1:($4==1?2:0))}'
 } | sort -n | while IFS='	' read -r i n cur; do
   case $cur in
-    1) bg=colour39;  fg=colour235; st=bold ;;   # focused
-    2) bg=colour238; fg=colour39;  st=bold ;;   # on screen
-    *) bg=colour236; fg=colour246; st=nobold ;;
+    1) style='fg=colour39,bold' ;;   # focused
+    2) style='fg=colour250,nobold' ;; # visible
+    *) style='fg=colour244,nobold' ;;
   esac
-  # rounded caps (nerd font U+E0B6/U+E0B4) act as the tab border, two spaces between tabs
-  printf '#[fg=%s,bg=default]\356\202\266#[fg=%s,bg=%s,%s] %s  %s #[fg=%s,bg=default,nobold]\356\202\264#[default]  ' \
-    "$bg" "$fg" "$bg" "$st" "$i" "$n" "$bg"
+  printf '#[%s,bg=default] %s %s #[default] ' "$style" "$i" "$n"
 done
