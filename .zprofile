@@ -7,3 +7,8 @@ export PATH="/Users/sabari/.local/bin:$PATH"
 
 # Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
 case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+
+# Jcode does not detect Rex's inline graphics without probing.
+if [[ ${TERM_PROGRAM:-} == rex ]]; then
+  export JCODE_MERMAID_PICKER_PROBE=${JCODE_MERMAID_PICKER_PROBE:-1}
+fi
