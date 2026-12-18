@@ -214,9 +214,14 @@ swarm_stall_after_secs = 600
 swarm_stall_nudge = false
 
 [terminal]
-spawn_hook = "tmux split-window -h"
 
 [hooks]
+pre_tool = [
+  "~/dotfiles/coding-agent/hooks/jcode-adapter.sh git-identity-guard.sh",
+  "~/dotfiles/coding-agent/hooks/jcode-adapter.sh credential-guard.sh",
+  "~/dotfiles/coding-agent/hooks/jcode-adapter.sh git-guardrails.sh",
+  "~/dotfiles/coding-agent/hooks/jcode-adapter.sh commit-signature-guard.sh",
+]
 pre_tool_transform_timeout_ms = 500
 post_tool_feedback_timeout_ms = 10000
 pre_tool_timeout_ms = 5000
