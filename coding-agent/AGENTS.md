@@ -26,3 +26,11 @@ Don't do anything that the user would regret.
 # Mermaid
 
 Render fenced `mermaid` blocks inline.
+
+# Home layout
+
+- `~/Work/{QPN,xi-ventures,narayanasabari}`: all code, one org per folder. Read that org's `AGENTS.md` first.
+- `~/Growth`: LinkedIn, Kubestronate, decks, videos.
+- `~/Personal`: personal docs and IDs. Never read `~/Personal/ids` unless asked.
+- `~/Inbox`: unsorted drops, all new screenshots and downloads. `~/Media`: recordings. `~/Archive/<year>`: old backups.
+- `~/Kiri`: Kiri project. `~/.config/qpn`: cluster creds. `~/.config/agents`: shared agent files.
