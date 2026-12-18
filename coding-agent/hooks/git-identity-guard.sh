@@ -120,9 +120,9 @@ check_repo() {
   # a recognized remote wins even when a clone or worktree lives elsewhere.
   account=
   case "$maindir/" in
-    "$HOME/Developer/rentai/"*)
+    "$HOME/Work/xi-ventures/"*)
       account=rentai ;;
-    "$HOME/Developer/narayana/"*|"$HOME/Developer/neuskale/"*)
+    "$HOME/Work/narayanasabari/"*|"$HOME/Work/QPN/"*)
       account=narayana ;;
   esac
 

@@ -5,16 +5,15 @@ Two GitHub accounts.
 
 | Account | Email | Matches |
 |---------|-------|---------|
-| NarayanaSabari | sabarinarayanakg@proton.me | `~/Developer/narayana/`, `~/Developer/neuskale/`, remotes under `NarayanaSabari/` |
-| Sabari-RentAI | sabarinarayanakg@rentai.now | `~/Developer/rentai/`, remotes under `renatainow/`, `Sabari-RentAI/`, `TAMIRATECH-PRIVATE-LIMITED/` |
+| NarayanaSabari | sabarinarayanakg@proton.me | `~/Work/narayanasabari/`, `~/Work/QPN/`, remotes under `NarayanaSabari/` |
+| Sabari-RentAI | sabarinarayanakg@rentai.now | `~/Work/xi-ventures/`, remotes under `renatainow/`, `Sabari-RentAI/`, `TAMIRATECH-PRIVATE-LIMITED/` |
 
 Check `git config user.email` against this before committing.
 Empty or wrong means the repo sits outside the configured roots: ask rather than commit under the wrong account.
-Longer background in `~/Developer/README-github-accounts.md`.
 
 ## Why there are four patterns per owner
 
-The remote-URL rules exist so identity follows the *repo* rather than the directory, which matters because tool-managed clones and worktrees land outside `~/Developer/<account>/`.
+The remote-URL rules exist so identity follows the *repo* rather than the directory, which matters because tool-managed clones and worktrees land outside `~/Work/<org>/`.
 
 Git matches `hasconfig:remote.*.url` with wildmatch, where a single `*` does **not** cross a `/` and the pattern must cover the whole URL.
 So each owner needs all four remote spellings:

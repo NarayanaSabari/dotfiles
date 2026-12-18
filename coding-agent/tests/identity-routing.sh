@@ -1,5 +1,5 @@
 #!/bin/bash
-# Exercise remote-owner identity selection outside the normal Developer roots.
+# Exercise remote-owner identity selection outside the normal Work roots.
 # This stays separate from verify.sh so the routing cases can be run directly.
 
 set -u
@@ -52,7 +52,7 @@ if [ ! -x "$HOOK" ] || ! command -v jq >/dev/null 2>&1; then
 fi
 
 # Each spelling is documented in reference/git-identities.md. Remote ownership
-# must select RentAI even though these repos live outside ~/Developer/rentai/.
+# must select RentAI even though these repos live outside ~/Work/xi-ventures/.
 index=0
 for remote in \
   'https://github.com/TAMIRATECH-PRIVATE-LIMITED/client.git' \
@@ -68,7 +68,7 @@ for remote in \
   index=$((index + 1))
 done
 
-# Personal remotes also work outside ~/Developer/narayana/ and reject either
+# Personal remotes also work outside ~/Work/narayanasabari/ and reject either
 # RentAI field independently.
 index=0
 for remote in \
@@ -87,7 +87,7 @@ done
 
 # Remote ownership has the same precedence as the later hasconfig includes in
 # .gitconfig: a personal remote overrides a RentAI directory rule.
-OVERRIDE="$FAKEHOME/Developer/rentai/personal-remote"
+OVERRIDE="$FAKEHOME/Work/xi-ventures/personal-remote"
 mkdir -p "$(dirname "$OVERRIDE")"
 new_repo "$OVERRIDE" 'git@github.com:NarayanaSabari/override.git'
 identity "$OVERRIDE" Sabari-RentAI sabarinarayanakg@rentai.now

@@ -12,7 +12,7 @@
 #
 # Design rules, learned the hard way:
 #   - Never touch a live repo. Everything runs in a scratch tree under a
-#     relocated $HOME so the guards' $HOME/Developer/* matching is exercised
+#     relocated $HOME so the guards' $HOME/Work/* matching is exercised
 #     for real.
 #   - Use realpath for that tree. macOS resolves /tmp to /private/tmp, and
 #     git rev-parse returns the resolved form, so a $HOME built from $TMPDIR
@@ -58,7 +58,7 @@ bash_json() { # bash_json <cwd> <command>
 G=g\it
 
 # --------------------------------------------------------------- scratch tree
-IDREPO="$FAKEHOME/Developer/rentai/app"
+IDREPO="$FAKEHOME/Work/xi-ventures/app"
 mkdir -p "$IDREPO"
 ( cd "$IDREPO" && $G init -q . && $G config user.email wrong@example.com &&
   $G config user.name Wrong && echo a > a.txt && $G add a.txt &&
