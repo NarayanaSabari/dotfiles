@@ -37,10 +37,10 @@ alias ls="eza --icons=always"
 alias l="eza -l --icons --git -a"
 
 # The next line updates PATH for the Google Cloud SDK.
-if [ -f '/Users/sabari/Developer/freelancing/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/sabari/Developer/freelancing/google-cloud-sdk/path.zsh.inc'; fi
+if [ -f '/Users/sabari/.local/opt/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/sabari/.local/opt/google-cloud-sdk/path.zsh.inc'; fi
 
 # The next line enables shell command completion for gcloud.
-if [ -f '/Users/sabari/Developer/freelancing/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/sabari/Developer/freelancing/google-cloud-sdk/completion.zsh.inc'; fi
+if [ -f '/Users/sabari/.local/opt/google-cloud-sdk/completion.zsh.inc' ]; then . '/Users/sabari/.local/opt/google-cloud-sdk/completion.zsh.inc'; fi
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
 
 # ---- Strix (AI pentesting) ----
@@ -54,3 +54,25 @@ alias cd="z"
 
 # added by harness installer
 export PATH="$HOME/.local/bin:$PATH"
+
+# Added by jcode installer
+export PATH="/Users/sabari/.local/bin:$PATH"
+
+# pnpm
+export PNPM_HOME='/Users/sabari/Library/pnpm'
+case ":$PATH:" in
+  ":$PNPM_HOME/bin:"*) ;;
+  *) export PATH="$PNPM_HOME/bin:$PATH" ;;
+esac
+# pnpm end
+export PATH="$HOME/.local/share/go/bin:$PATH"
+
+# >>> bast completions >>>
+if typeset -f compdef >/dev/null 2>&1; then
+  . "/Users/sabari/.local/share/bast/completions/_bast"
+fi
+# <<< bast completions <<<
+
+# Added by Kiri: its docker and kiri commands (kiri setup --uninstall removes this)
+case ":$PATH:" in *":$HOME/.kiri/bin:"*) ;; *) export PATH="$PATH:$HOME/.kiri/bin" ;; esac
+export KUBECONFIG=~/.config/qpn/kubeconfig

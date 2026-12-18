@@ -18,16 +18,11 @@ if ! command -v brew &> /dev/null; then
   fi
 fi
 
-# Install packages from leaves.txt
+# Install everything in the Brewfile (formulae, casks, taps).
 echo "Installing Homebrew packages..."
-while IFS= read -r formula; do
-  [ -n "$formula" ] || continue
-  if ! brew list --formula "$formula" >/dev/null 2>&1; then
-    brew install "$formula"
-  fi
-done < "$DOTFILES/homebrew/leaves.txt"
+brew bundle --file="$DOTFILES/homebrew/Brewfile"
 
-# Install GNU Stow if not already installed (should be in leaves.txt)
+# Install GNU Stow if not already installed (should be in the Brewfile)
 if ! command -v stow &> /dev/null; then
   brew install stow
 fi

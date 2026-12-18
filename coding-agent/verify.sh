@@ -285,13 +285,13 @@ for registry in "$SOURCE_REPO/coding-agent/global/skills"; do
     [ -e "$skill" ] || [ -L "$skill" ] || continue
     found=1
     if [ ! -L "$skill" ]; then
-      fail "${skill#$SOURCE_REPO/} is not a symlink into coding-agent/vendor/"
+      fail "${skill#$SOURCE_REPO/} is not a symlink into coding-agent/vendor/ or coding-agent/skills/"
     elif [ ! -f "$skill/SKILL.md" ]; then
       fail "${skill#$SOURCE_REPO/} does not resolve to a skill with SKILL.md"
     else
       case "$(realpath "$skill" 2>/dev/null)" in
-        "$SOURCE_REPO/coding-agent/vendor/"*) pass ;;
-        *) fail "${skill#$SOURCE_REPO/} resolves outside coding-agent/vendor/" ;;
+        "$SOURCE_REPO/coding-agent/vendor/"*|"$SOURCE_REPO/coding-agent/skills/"*) pass ;;
+        *) fail "${skill#$SOURCE_REPO/} resolves outside coding-agent/vendor/ and coding-agent/skills/" ;;
       esac
     fi
   done

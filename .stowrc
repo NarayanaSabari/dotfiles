@@ -7,5 +7,4 @@
 --ignore=homebrew
 --ignore=setup\.sh
 --ignore=README\.md
---ignore=OPINIONS-proposals\.md
 --ignore=coding-agent

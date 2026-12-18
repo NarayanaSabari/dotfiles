@@ -1,175 +1,50 @@
 # Dotfiles
 
-Personal dotfiles for macOS, managed with [GNU Stow](https://www.gnu.org/software/stow/).
+Personal dotfiles for macOS, managed with [GNU Stow](https://www.gnu.org/software/stow/). Main coding agent is jcode. Claude Code and Codex read the same instructions and skills.
 
-## What's Included
-
-| Tool | Description |
-|------|-------------|
-| **Zsh** | Shell configuration with history, git aliases, and keybindings |
-| **Powerlevel10k** | Zsh prompt theme (lean, single-line, Nerd Font icons) |
-| **WezTerm** | Terminal emulator (transparent, MesloLGS Nerd Font) |
-| **Neovim** | Full Lua config with Lazy.nvim, Telescope, nvim-tree, and more |
-| **Eza** | Modern `ls` replacement with icons |
-| **Zoxide** | Smarter `cd` that learns your habits |
-| **zsh-autosuggestions** | Fish-like autosuggestions for Zsh |
-| **zsh-syntax-highlighting** | Syntax highlighting for Zsh commands |
-
-## New Mac Setup
-
-### 1. Install Xcode Command Line Tools
+## New Mac setup
 
 ```bash
 xcode-select --install
-```
-
-### 2. Install Homebrew
-
-```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-After installation, add Homebrew to your PATH (follow the instructions printed by the installer), or run:
-
-```bash
 eval "$(/opt/homebrew/bin/brew shellenv)"
-```
-
-### 3. Clone this repo
-
-```bash
 git clone https://github.com/NarayanaSabari/dotfiles.git ~/dotfiles
-cd ~/dotfiles
+cd ~/dotfiles && ./setup.sh
 ```
 
-### 4. Install Homebrew packages
+`setup.sh` installs everything in `homebrew/Brewfile`, initializes the vendored skill submodules and runs `stow .` to symlink the files below into `~`.
 
-```bash
-xargs brew install < homebrew/leaves.txt
-```
-
-This installs: `eza`, `git`, `neovim`, `powerlevel10k`, `stow`, `zoxide`, `zsh-autosuggestions`, `zsh-syntax-highlighting`.
-
-### 5. Install a Nerd Font
-
-WezTerm and Powerlevel10k require **MesloLGS Nerd Font**.
-Install it via Homebrew:
-
-```bash
-brew install --cask font-meslo-lg-nerd-font
-```
-
-### 6. Symlink dotfiles with Stow
-
-```bash
-git submodule update --init --recursive
-stow .
-```
-
-This creates symlinks in your home directory (`~`) for the shell, editor, Git, and agent configuration, including:
-- `.zshrc` -- Zsh configuration
-- `.p10k.zsh` -- Powerlevel10k theme
-- `.wezterm.lua` -- WezTerm terminal config
-- `.config/nvim/` -- Neovim configuration
-- `.agents/skills` -- global agent skills
-
-### 7. Set up Git
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "your-email@example.com"
-```
-
-### 8. Restart your terminal
-
-Open **WezTerm** and your full setup should be ready.
-
-## Quick Setup (all-in-one)
-
-If you want to run everything at once after cloning:
-
-```bash
-cd ~/dotfiles
-chmod +x setup.sh
-./setup.sh
-```
-
-> **Note:** You still need to install the Nerd Font (step 5) and configure Git (step 7) manually.
-
-## Shell Aliases
-
-| Alias | Command | Description |
-|-------|---------|-------------|
-| `ls` | `eza --icons=always` | List files with icons |
-| `l` | `eza -l --icons --git -a` | Detailed list with git status |
-| `cd` | `z` (zoxide) | Smart directory jumping |
-| `gs` | `git status` | Git status |
-| `gca` | `git commit -a -m` | Git commit all with message |
-| `gp` | `git push` | Git push |
+| Path | What it is |
+|---|---|
+| `.zshrc`, `.zprofile`, `.p10k.zsh` | Zsh with Powerlevel10k, eza, zoxide, autosuggestions, syntax highlighting |
+| `.config/ghostty/` | Ghostty terminal config and background |
+| `.gitconfig`, `.gitconfig-narayana`, `.gitconfig-rentai` | Git identity routing by `~/Work/<org>` folder and remote owner |
+| `.ssh/config` | GitHub host aliases per account. Keys stay out of the repo |
+| `.local/bin/gh-account` | Switch the `gh` CLI account |
+| `AGENTS.md` | Global agent instructions, also linked as `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md` |
+| `.agents/skills` | Shared skills registry for jcode, Claude Code and Codex |
 
 ## Updating
 
-To save your current Homebrew packages:
+- Brew packages: `brew bundle dump --file=~/dotfiles/homebrew/Brewfile --force`
+- Vendored skills: `git -C ~/dotfiles submodule update --remote`, review, then commit.
+- Edits to linked files land in the repo directly. Re-run `stow .` only after adding new files.
 
-```bash
-brew leaves > ~/dotfiles/homebrew/leaves.txt
-```
-
-To update the pinned third-party agent sources:
-
-```bash
-git -C ~/dotfiles submodule update --remote
-git -C ~/dotfiles diff --submodule
-```
-
-Review skill changes before committing the new submodule revisions.
-
-After making changes to any dotfile, they're already symlinked -- no need to re-run stow unless you add new files.
-
-## Coding agents (Orca)
-
-Orca is the only coding harness.
-Shared instructions are exposed through `~/AGENTS.md` and skills through `~/.agents/skills`.
-Claude Code, Codex, OpenCode, Pi, Droid, herdr, and Zed were removed on 2026-10-07, and jcode on 2026-10-13.
+## Coding agents
 
 ```
 coding-agent/
 ├── AGENTS.md          # shared instructions, exposed as ~/AGENTS.md
-├── hooks/             # guard scripts
+├── skills/            # skills owned in this repo (linkedin, vision, cardboard, ...)
+├── global/skills/     # registry of symlinks into skills/ or vendor/, exposed as ~/.agents/skills
+├── vendor/            # pinned third-party submodules (ponytail, anthropic-skills, typesafe)
+├── hooks/             # guard scripts (git identity, credentials, git guardrails)
 ├── bin/               # helper scripts (gh-account)
-├── global/
-│   └── skills/        # curated registry exposed as ~/.agents/skills
-├── reference/         # evidence behind the one-line rules in AGENTS.md
+├── reference/         # background for the rules in AGENTS.md
 ├── tests/             # identity-routing regression test
-├── vendor/            # pinned third-party Git submodules
-└── verify.sh          # every mechanical assertion about the above
+└── verify.sh          # mechanical checks for all of the above
 ```
 
-`dotfiles/.agents/` contains only symlinks into `coding-agent/`; it is a Stow shim.
-Mutable caches, credentials, sessions, and installer state stay outside the repository.
+Add a skill: put it in `coding-agent/skills/<name>/` (or a vendor submodule) and link it from `global/skills/`. Claude Code only reads `~/.claude/skills`, so also add a link there to `../../.agents/skills/<name>`. Tool-installed skills (plivo, rex, jcode's ponytail and caveman) stay where their installer puts them.
 
-**To change agent behaviour:** edit `coding-agent/AGENTS.md`.
-
-**After any change under `coding-agent/`, run `bash coding-agent/verify.sh`.**
-Most of what can break here breaks silently: a symlink that stops resolving, a hook that no longer runs, an import that loads nothing.
-The suite is the only thing that reports those.
-
-## Repo Structure
-
-```
-~/dotfiles/
-├── .agents/           # global-agent stow shim (symlinks only)
-├── .config/
-│   └── nvim/           # Neovim configuration (Lua)
-├── .gitignore
-├── .p10k.zsh           # Powerlevel10k prompt config
-├── .stowrc             # GNU Stow settings (ignores coding-agent/)
-├── .wezterm.lua        # WezTerm terminal config
-├── .zshrc              # Zsh shell config
-├── AGENTS.md           # -> coding-agent/AGENTS.md
-├── coding-agent/       # instructions, hooks, skills, harness config, vendors
-├── homebrew/
-│   └── leaves.txt      # Homebrew package list
-├── setup.sh            # Automated setup script
-└── README.md
-```
+After any change under `coding-agent/`, run `bash coding-agent/verify.sh`. Caches, credentials, sessions and installer state stay outside the repo.
